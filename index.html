@@ -304,6 +304,8 @@
                             <img id="photo-preview" alt="ವಿದ್ಯಾರ್ಥಿ ಭಾವಚಿತ್ರ">
                             <input type="file" accept="image/*" onchange="previewImage(event)">
                         </div>
+                        <button type="button" class="no-print fetch-btn" id="cam-btn" style="margin-top:6px;">📷 ಕ್ಯಾಮೆರಾ</button>
+                        <input type="file" id="cam-fallback" class="no-print" accept="image/*" capture="environment" style="display:none;" onchange="previewImage(event)">
                     </td>
                 </tr>
                 <tr>
@@ -360,7 +362,23 @@
                 </tr>
                 <tr>
                     <td class="field-label">ದೃಢೀಕರಣದ ಉದ್ದೇಶ</td>
-                    <td class="field-input" colspan="2"><input type="text" placeholder="ಉದ್ದೇಶ (ಉದಾ: ವಿದ್ಯಾರ್ಥಿವೇತನಕ್ಕಾಗಿ)" style="width: 90%;"></td>
+                    <td class="field-input" colspan="2">
+                        <select id="f-purpose-sel" class="no-print" style="width: 90%; font-family: inherit; font-size: 14px; padding: 4px; margin-bottom: 4px; border: 1px solid #7f8c8d; border-radius: 3px; background: #fff;">
+                            <option value="">-- ಉದ್ದೇಶ ಆಯ್ಕೆ ಮಾಡಿ --</option>
+                            <option>ವಿದ್ಯಾರ್ಥಿವೇತನಕ್ಕಾಗಿ</option>
+                            <option>ಬ್ಯಾಂಕ್ ಖಾತೆ ತೆರೆಯಲು</option>
+                            <option>ಆಧಾರ್ ಕಾರ್ಡ್ ಮಾಡಿಸಲು / ತಿದ್ದುಪಡಿಗಾಗಿ</option>
+                            <option>ಜಾತಿ / ಆದಾಯ ಪ್ರಮಾಣ ಪತ್ರ ಪಡೆಯಲು</option>
+                            <option>ಬಸ್ ಪಾಸ್ ಪಡೆಯಲು</option>
+                            <option>ಪಾಸ್‌ಪೋರ್ಟ್ ಅರ್ಜಿಗಾಗಿ</option>
+                            <option>ಬೇರೆ ಶಾಲೆಗೆ ಪ್ರವೇಶ ಪಡೆಯಲು</option>
+                            <option>ಪರೀಕ್ಷೆಗೆ ಅರ್ಜಿ ಸಲ್ಲಿಸಲು</option>
+                            <option>ಸರ್ಕಾರಿ ಯೋಜನೆಗಳ ಸೌಲಭ್ಯ ಪಡೆಯಲು</option>
+                            <option>ವಿದ್ಯಾರ್ಥಿ ಗುರುತಿನ ಚೀಟಿಗಾಗಿ</option>
+                            <option value="__other">ಇತರೆ (ನೀವೇ ಬರೆಯಿರಿ)</option>
+                        </select>
+                        <input type="text" id="f-purpose" placeholder="ಉದ್ದೇಶ (ಮೇಲೆ ಆಯ್ಕೆ ಮಾಡಿ ಅಥವಾ ಇಲ್ಲಿ ಬರೆಯಿರಿ)" style="width: 90%; font-weight: bold;">
+                    </td>
                 </tr>
             </tbody>
         </table>
@@ -373,8 +391,8 @@
         <!-- Footer Section -->
         <div class="footer-section">
             <div class="footer-left">
-                ದಿನಾಂಕ : <input type="text" id="f-date" class="date-field" placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric" style="width: calc(10ch + 12px);"><span class="date-words"></span><br><br>
-                ಸ್ಥಳ : <input type="text" placeholder="ಸ್ಥಳ" style="width: 150px;">
+                ದಿನಾಂಕ : <input type="text" id="f-date" class="date-field" placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric" style="width: calc(10ch + 12px);"><br><br>
+                ಸ್ಥಳ : <input type="text" value="ಬೆಟಸೂರ" placeholder="ಸ್ಥಳ" style="width: 150px;">
             </div>
             <div class="footer-right">
                 <div class="dotted-line"></div>
@@ -384,6 +402,89 @@
         </div>
 
     </div>
+
+    <!-- Purpose dropdown: selected reason is copied into the visible, editable field -->
+    <script>
+        document.getElementById('f-purpose-sel').addEventListener('change', function() {
+            var box = document.getElementById('f-purpose');
+            if (this.value === '__other') {
+                box.value = '';
+                box.focus();
+            } else {
+                box.value = this.value;
+            }
+        });
+    </script>
+
+    <!-- Camera capture popup -->
+    <div id="cam-modal" class="no-print" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.85); z-index:1000; align-items:center; justify-content:center; flex-direction:column; gap:14px;">
+        <video id="cam-video" autoplay playsinline muted style="max-width:90%; max-height:70vh; background:#000; border-radius:6px;"></video>
+        <div style="display:flex; gap:10px;">
+            <button type="button" class="print-btn" id="cam-snap" style="margin:0;">📸 ಫೋಟೋ ತೆಗೆಯಿರಿ</button>
+            <button type="button" class="fetch-btn" id="cam-flip" style="padding:10px 18px; font-size:15px;">🔄 ಕ್ಯಾಮೆರಾ ಬದಲಿಸಿ</button>
+            <button type="button" class="fetch-btn" id="cam-close" style="padding:10px 18px; font-size:15px; background:#c0392b;">ರದ್ದು</button>
+        </div>
+    </div>
+
+    <!-- Camera logic -->
+    <script>
+        var camStream = null;
+        var camFacing = 'environment';
+
+        function stopCamera() {
+            if (camStream) { camStream.getTracks().forEach(function(t) { t.stop(); }); camStream = null; }
+            document.getElementById('cam-modal').style.display = 'none';
+        }
+
+        function startCamera() {
+            if (camStream) { camStream.getTracks().forEach(function(t) { t.stop(); }); camStream = null; }
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: camFacing } }, audio: false })
+                .then(function(stream) {
+                    camStream = stream;
+                    var v = document.getElementById('cam-video');
+                    v.srcObject = stream;
+                    document.getElementById('cam-modal').style.display = 'flex';
+                })
+                .catch(function() {
+                    stopCamera();
+                    document.getElementById('cam-fallback').click();
+                });
+        }
+
+        document.getElementById('cam-btn').addEventListener('click', function() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                document.getElementById('cam-fallback').click();
+                return;
+            }
+            startCamera();
+        });
+
+        document.getElementById('cam-flip').addEventListener('click', function() {
+            camFacing = camFacing === 'environment' ? 'user' : 'environment';
+            startCamera();
+        });
+
+        document.getElementById('cam-close').addEventListener('click', stopCamera);
+
+        document.getElementById('cam-snap').addEventListener('click', function() {
+            var v = document.getElementById('cam-video');
+            var vw = v.videoWidth, vh = v.videoHeight;
+            if (!vw || !vh) return;
+            // Crop centre of the frame to the passport photo ratio (100:120)
+            var ratio = 100 / 120;
+            var sw = vw, sh = vw / ratio;
+            if (sh > vh) { sh = vh; sw = vh * ratio; }
+            var sx = (vw - sw) / 2, sy = (vh - sh) / 2;
+            var c = document.createElement('canvas');
+            c.width = Math.round(sw); c.height = Math.round(sh);
+            c.getContext('2d').drawImage(v, sx, sy, sw, sh, 0, 0, c.width, c.height);
+            var out = document.getElementById('photo-preview');
+            out.src = c.toDataURL('image/jpeg', 0.92);
+            out.style.display = 'block';
+            document.getElementById('photo-text').style.display = 'none';
+            stopCamera();
+        });
+    </script>
 
     <!-- JavaScript to handle photo upload preview -->
     <script>
@@ -401,32 +502,6 @@
             }
         }
     </script>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     <!-- dd/mm/yyyy date mask and validation -->
     <script>
@@ -498,7 +573,6 @@
             });
         });
     </script>
-
 
     <!-- Fetch student details from Google Sheet by SATS number -->
     <script>
@@ -615,32 +689,5 @@
   }
 }
 </style>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 </body></html>
