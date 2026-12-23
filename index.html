@@ -577,7 +577,7 @@
     <!-- Fetch student details from Google Sheet by SATS number -->
     <script>
         // Paste your Google Apps Script Web App URL (ends with /exec) here:
-        var SCRIPT_URL = 'PASTE_WEB_APP_URL_HERE';
+        var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwKClLTxZBD0NCJNxXB5ml3WDaWsiD7CCIRVcmDWGH38L02xPBmMhDcnSLjAPhRosrl/exec';
 
         // form field id -> column headers in your sheet (any one of these names works, case-insensitive)
         var FIELD_MAP = {
@@ -637,8 +637,7 @@
         function fetchStudent() {
             var sats = document.getElementById('f-sats').value.trim();
             if (!sats) { setStatus('SATS ಸಂಖ್ಯೆ ನಮೂದಿಸಿ', '#c0392b'); return; }
-            if (SCRIPT_URL.indexOf('https://script.google.com/macros/s/AKfycbwKClLTxZBD0NCJNxXB5ml3WDaWsiD7CCIRVcmDWGH38L02xPBmMhDcnSLjAPhRosrl/exec') === 0) { setStatus('Google Sheet link is not set up yet', '#c0392b'); return; }
-            var key = '';
+if (SCRIPT_URL.indexOf('PASTE_') === 0) { setStatus('Google Sheet link is not set up yet', '#c0392b'); return; }            var key = '';
             try { key = sessionStorage.getItem('staffKey') || ''; } catch (e) {}
             if (!key) {
                 key = prompt('Staff passcode:') || '';
@@ -666,10 +665,7 @@
         document.getElementById('f-sats').addEventListener('keydown', function(e) {
             if (e.key === 'Enter') { e.preventDefault(); fetchStudent(); }
         });
-        document.getElementById('f-sats').addEventListener('blur', function() {
-            var v = this.value.trim();
-            if (v && v !== lastFetched) fetchStudent();
-        });
+    
 
         // Footer date (ದಿನಾಂಕ) = today's date, filled automatically (still editable)
         function setToday() {
